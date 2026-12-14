@@ -52,7 +52,12 @@ figure img{display:block;width:100%;height:auto;border-radius:12px;box-shadow:0 
 .sheet .line span{margin-right:auto}.sheet .sw{width:4cqw;height:4cqw;border-radius:25%}
 .sheet .line:last-child{padding-bottom:0}
 .sheet .bars{display:grid;grid-template-columns:22% 1fr 12%;align-items:center;gap:2cqw;font-size:3cqw}
-.bars i{background:#3156af;height:3cqw}
+.bars i{display:block;background:#3156af;height:3cqw;border-radius:.5cqw}
+.bars span{background:#f1f3f7;border-radius:.5cqw}
+.bars strong{text-align:right;font-variant-numeric:tabular-nums}
+.sheet .token{display:grid;grid-template-columns:4cqw 1fr auto;align-items:center;gap:2cqw;border-top:1px solid #eceef0;padding:1.6cqw 0}
+.token code{font-size:3cqw;color:#323644}
+.token code:last-child{color:#626875}
 .sheet .stats{display:flex;justify-content:space-between;line-height:1.25;font-size:2.8cqw}
 .stats strong{display:block;font-size:5cqw;font-variant-numeric:tabular-nums}
 #message{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);border-radius:7px;background:#101118;padding:6px 12px;font-size:12px;width:max-content;max-width:92%;z-index:2}
@@ -76,35 +81,35 @@ footer{padding:22px 0}
 <p>集中管理 Codex、Cursor 等工具的技能。连接团队后，悬停就能预览效果。</p>
 <a class="download" href="https://github.com/feidann/skills-releases/releases/latest/download/Skills.zip">下载 Skills for Mac<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v13m-6-6 6 6 6-6M4 17v4h16v-4"/></svg></a>
 <small>macOS 13 及以上 · Apple Silicon</small></div>
-<div class="demo" role="region" aria-label="Skills 模拟体验，悬停或点按技能预览">
+<figure style="min-width:0"><div class="demo" role="region" aria-label="Skills 模拟体验，悬停或点按技能预览">
 <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
 <div class="bar"><div class="tabs"><button>Studio</button><button>本机</button><button>项目</button></div>
 <button class="reviews">合并请求</button><button class="refresh action">刷新团队</button>
 <input type="search" placeholder="搜索技能" aria-label="搜索演示技能"></div>
-<div id="rows"></div><div id="sample" hidden></div><div id="message" role="status"></div>
-</div>
+<div id="rows"></div><div id="sample" lang="en" hidden></div><div id="message" role="status"></div>
+</div><figcaption style="font-size:12px;color:#73747a">演示中的技能和预览内容均为模拟数据</figcaption></figure>
 <script>
 const head=(a,b,c)=>'<div class="meta"><span>'+a+'</span><span>'+b+'</span></div><h3>'+c+'</h3>'
 const line=(a,b)=>'<div class="line"><span>'+a+'</span><code>'+b+'</code></div>'
 const examples=[
 ['color-library','提取界面配色，整理为可复用的颜色变量。',
-head('Variables / Color','Light · 4','表单控件 · 颜色变量')+
-[['#3156AF','按钮填充','action.primary'],['#20242D','标题文字','text.primary'],['#697181','辅助文字','text.muted'],['#DCE0E7','输入框描边','border.default']].map(([color,label,key])=>`<div class="line"><i class="sw" style="background:${color}"></i><span>${label}</span><code>${key}　${color}</code></div>`).join('')],
+head('Design tokens / Color','Light theme','Semantic colors')+
+[['#3156AF','color.action.primary'],['#20242D','color.text.primary'],['#697181','color.text.secondary'],['#DCE0E7','color.border.default']].map(([hex,token])=>`<div class="token"><i class="sw" style="background:${hex}"></i><code>${token}</code><code>${hex}</code></div>`).join('')],
 ['presentation-layout','为演示文稿整理内容层级与版式。',
-head('季度体验回顾　/　注册流程','04 — 12','减少一个填表步骤后，注册完成率提升 9 个百分点')+
-'<div class="bars">改版前<i style="width:68%;background:#adbcd7"></i>68% 改版后<i style="width:77%"></i>77%</div><div style="margin:4cqw 0 2cqw">将团队资料改为注册后选填，首次使用只需验证邮箱。</div><code>样本量　每组 1,200 人　·　观察期 14 天</code>'],
+head('Quarterly review / Sign-up','04 / 12','Sign-up completion rose 9 percentage points')+
+'<div class="bars">'+[68,77].map((value,i)=>`<div>${i?'After':'Before'}</div><span><i style="width:${value}%;background:${i?'#3156af':'#adbcd7'}"></i></span><strong>${value}%</strong>`).join('')+'</div><div style="margin:3cqw 0 1cqw">We moved team setup to an optional step after sign-up.</div><code>1,200 participants per group · 14 days</code>'],
 ['weekly-report','汇总本周进展、风险和下一步计划。',
-head('产品周报　/　工作空间','06.08 — 06.14','本周新建项目数较上周增长 12%')+
-'<div class="stats"><span>新建项目<strong>336</strong></span><span>活跃团队<strong>128</strong></span><span>共享率<strong>42.6%</strong></span></div><svg viewBox="0 0 360 56" style="display:block;width:100%"><path d="M1 45H359M1 25H359" stroke="#eceef2"/><path d="M2 40L60 33 120 37 180 20 240 29 300 15 356 9" fill="none" stroke="#3156af" stroke-width="2"/><circle cx="356" cy="9" r="3" fill="#3156af"/></svg>'+line('下周跟进邀请邮件送达率','待排查')],
+head('Weekly report','Jun 8 – 14','New projects rose 12% week over week')+
+'<div class="stats"><span>New projects<strong>336</strong></span><span>Active teams<strong>128</strong></span><span>Share rate<strong>42.6%</strong></span></div><svg viewBox="0 0 360 56" style="display:block;width:100%"><path d="M1 45H359M1 25H359" stroke="#eceef2"/><path d="M2 40L60 33 120 37 180 20 240 29 300 15 356 9" fill="none" stroke="#3156af" stroke-width="2"/><circle cx="356" cy="9" r="3" fill="#3156af"/></svg>'+line('Check invite delivery rates','Next week')],
 ['design-review','检查页面间距、对齐和文字对比度。',
-head('设计走查　/　邀请成员','Issue 03','邮箱输入框与按钮间距不足')+
-'<div style="display:flex;align-items:center;padding:4cqw;background:#f6f7fa;border-radius:5px"><span style="flex:1;border:1px solid #c9cdd5;background:white;padding:1.5cqw;border-radius:4px;color:#727785">name@example.com</span><span style="color:#ca3434;border-inline:1px solid;padding:0 1cqw">4</span><span style="background:#3156af;color:white;padding:1.5cqw 4cqw;border-radius:4px">邀请</span></div>'+line('当前间距','4 px')+line('建议使用 space.3','12 px')],
+head('Design review / Invitations','Issue 03','Increase the gap before the Invite button')+
+'<div style="display:flex;align-items:center;padding:4cqw;background:#f6f7fa;border-radius:5px"><span style="flex:1;border:1px solid #c9cdd5;background:white;padding:1.5cqw;border-radius:4px;color:#727785">name@example.com</span><span style="color:#ca3434;border-inline:1px solid;padding:0 1cqw">4</span><span style="background:#3156af;color:white;padding:1.5cqw 4cqw;border-radius:4px">Invite</span></div>'+line('Current gap','4 px')+line('Recommended gap','space.3 · 12 px')],
 ['meeting-notes','从会议记录里提炼结论和待办事项。',
-head('协作体验例会','周三　10:00','决定先上线只读分享，再开放编辑权限')+line('☐　补充链接失效时的空状态','设计　周四')+line('☐　验证访客无法修改文件','测试　周五')+line('☐　更新分享权限说明','产品　周五')],
+head('Meeting notes / Sharing','Wed · 10 AM','Ship view-only links before enabling edits')+line('☐ Design the expired link screen','Design · Thu')+line('☐ Test guest permissions','QA · Fri')+line('☐ Update the sharing guide','Docs · Fri')],
 ['release-notes','把版本变更整理为用户能读懂的更新说明。',
-head('更新日志','v2.8.0','导出多张画板时，可以统一命名了')+line('新增　按画板顺序添加编号','01 — 99')+line('优化　保留上次选择的导出倍率','1× / 2×')+line('修复　透明背景导出后出现黑边','PNG')],
+head('Release notes','v2.8.0','Rename artboards in bulk on export')+line('Add numbers in artboard order','01 – 99')+line('Remember the last export scale','1× / 2×')+line('Fix dark edges on transparent images','PNG')],
 ['writing-guide','统一产品文案的用词和语气。',
-head('文案校对　/　删除确认','修改建议 02','说明删除对象和恢复期限')+'<div style="background:#fff1ef;padding:2cqw 3cqw"><s>确定要执行该操作吗？</s></div><div style="background:#eaf7ef;padding:2cqw 3cqw;margin:2cqw 0">删除「首页草稿」？你可以在 30 天内从废纸篓恢复。</div>'+line('确认按钮','确定 → 删除草稿')]
+head('Content review / Dialogs','Edit 02','Name the file and explain how to restore it')+'<div style="background:#fff1ef;padding:2cqw 3cqw"><s>Are you sure?</s></div><div style="background:#eaf7ef;padding:2cqw 3cqw;margin:2cqw 0">Delete “Homepage draft”? You can restore it from Trash within 30 days.</div>'+line('Button label','OK → Delete draft')]
 ]
 const demo=document.querySelector('.demo'),find=s=>demo.querySelector(s),rows=find('#rows'),box=find('#sample'),search=find('input'),msg=find('#message'),tabs=[...demo.querySelectorAll('.tabs button')]
 let active,mode=0,timer
