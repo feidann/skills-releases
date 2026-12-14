@@ -36,13 +36,13 @@ figure img{display:block;width:100%;height:auto;border-radius:12px;box-shadow:0 
 .bar input{cursor:text;width:25%;padding:4px 10px;min-width:96px;color:white}
 .bar input::placeholder{color:#bfc2cf}
 .demo .action{border:1px solid #ffffff25;background:#ffffff0a;border-radius:6px;padding:2px 10px;color:#ecedf4;font-size:12px;text-align:center}
-.skill{margin:0 1.5%;padding:0 1.5%;border-radius:7px;gap:3%;height:clamp(52px,7.7cqw,61px);box-shadow:0 1px #ffffff10;font-size:12px}
+.skill{margin:0 1.5%;padding:0 1.5%;border-radius:7px;gap:3%;height:var(--row-height);box-shadow:0 1px #ffffff10;font-size:12px}
 .skill:has([aria-expanded=true]),.skill:hover{background:#ffffff0c}
 .skill .title{min-width:0;flex:1;height:100%;display:flex;flex-direction:column;justify-content:center}
 .title span,.title strong{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;width:100%}
 .title strong{font-weight:500;font-size:13px;color:#f5f6ff}.title em{font:400 11px -apple-system,sans-serif;margin-left:12px;color:#c2c8dd}
 .skill .source{width:20%}.skill .action{min-width:56px}
-#rows{padding-bottom:18px;min-height:380px}
+#rows{--row-height:clamp(52px,7.7cqw,61px);padding-bottom:18px;min-height:calc(7 * var(--row-height) + 18px)}
 #sample{position:absolute;pointer-events:none;z-index:1;left:16%;width:min(73%,432px);padding:5px;border-radius:12px;background:#191b25;box-shadow:0 12px 42px #090b1866,0 0 0 1px #ffffff26;container-type:inline-size}
 .sheet{overflow:hidden;background:#fff;color:#202127;padding:4cqw 5cqw;border-radius:7px;font-size:3cqw;line-height:1.55}
 .sheet h3{font-size:4cqw;letter-spacing:-.03em;margin:1.6cqw 0 2.6cqw;line-height:1.35}
@@ -120,6 +120,7 @@ function hide(){
  active=null
 }
 function show(button,html){
+ if(mode)return
  hide()
  active=button
  button.setAttribute('aria-expanded','true')
@@ -147,16 +148,20 @@ function render(){
  if((mode===1&&!installed.has(i))||(mode===2&&![0,4,6].includes(i))||!(title+desc).includes(search.value.trim().toLowerCase()))return
  const row=document.createElement('div')
  row.className='skill'
- row.innerHTML=`<button class="title" aria-controls="sample" aria-expanded="false"><strong>${title}<em>预览</em></strong><span>${desc}</span></button><span class="source">${['团队','Codex','项目'][mode]}</span><button class="action">${mode===1?'移除':installed.has(i)?'已安装':'安装'}</button>`
+ const tag=mode?'div':'button'
+ const preview=mode?'':' aria-controls="sample" aria-expanded="false"'
+ row.innerHTML=`<${tag} class="title"${preview}><strong>${title}${mode?'':'<em>预览</em>'}</strong><span>${desc}</span></${tag}><span class="source">${['团队','Codex','项目'][mode]}</span><button class="action">${mode===1?'移除':installed.has(i)?'已安装':'安装'}</button>`
  rows.append(row)
- const b=row.firstChild
- row.onpointerenter=e=>{if(e.pointerType==='mouse')show(b,html)}
- row.onpointerleave=e=>{if(e.pointerType==='mouse')hide()}
- let tapped=false
- b.onpointerdown=e=>{tapped=e.pointerType==='touch'&&active===b}
- b.onfocus=()=>{if(b.matches(':focus-visible'))show(b,html)}
- b.onblur=()=>{if(active===b)hide()}
- b.onclick=e=>{if(tapped)hide();else show(b,html);tapped=false}
+ if(!mode){
+  const b=row.firstChild
+  row.onpointerenter=e=>{if(e.pointerType==='mouse')show(b,html)}
+  row.onpointerleave=e=>{if(e.pointerType==='mouse')hide()}
+  let tapped=false
+  b.onpointerdown=e=>{tapped=e.pointerType==='touch'&&active===b}
+  b.onfocus=()=>{if(b.matches(':focus-visible'))show(b,html)}
+  b.onblur=()=>{if(active===b)hide()}
+  b.onclick=e=>{if(tapped)hide();else show(b,html);tapped=false}
+ }
  row.lastChild.onclick=()=>{
  if(mode===1)installed.delete(i)
  else installed.add(i)
